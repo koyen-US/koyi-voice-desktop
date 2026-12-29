@@ -1,0 +1,40 @@
+name: Build KoyiVoice
+on:
+  workflow_dispatch:
+  push:
+    paths: ["src/**", "package.json", ".github/workflows/build.yml"]
+permissions:
+  contents: write
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            args: --win portable
+          - os: macos-latest
+            args: --mac dmg
+          - os: ubuntu-latest
+            args: --linux AppImage
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: "20"}
+      - run: npm install
+      - run: npx electron-builder ${{ matrix.args }} --publish never
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: KoyiVoice 桌面版（最新版）
+          body: |
+            Windows: KoyiVoice.exe / macOS: KoyiVoice-mac.dmg / Linux: KoyiVoice-linux.AppImage
+            注册需邀请码（一次性），账号与 chat.koyi.uk 共用。
+            Built with Muse (Meta AI).
+          files: |
+            dist/KoyiVoice.exe
+            dist/KoyiVoice-mac.dmg
+            dist/KoyiVoice-linux.AppImage
+          overwrite_files: true
+          make_latest: true
