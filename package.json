@@ -1,14 +1,14 @@
 {
   "name": "koyi-voice-desktop",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "chat.koyi.uk 语音聊天桌面版（Windows exe / macOS dmg / Linux AppImage）",
   "main": "src/main.js",
   "scripts": {
-    "start": "electron .",
     "dist": "electron-builder",
+    "dist:linux": "electron-builder --linux AppImage",
+    "dist:mac": "electron-builder --mac dmg --x64 --arm64",
     "dist:win": "electron-builder --win portable",
-    "dist:mac": "electron-builder --mac dmg",
-    "dist:linux": "electron-builder --linux AppImage"
+    "start": "electron ."
   },
   "devDependencies": {
     "electron": "^33.0.0",
@@ -16,30 +16,43 @@
   },
   "build": {
     "appId": "uk.koyi.voice",
-    "productName": "KoyiVoice",
+    "appImage": {
+      "artifactName": "KoyiVoice-linux.AppImage"
+    },
     "files": [
       "src/**",
       "package.json"
     ],
-    "win": {
-      "target": "portable",
-      "artifactName": "KoyiVoice.exe"
+    "linux": {
+      "artifactName": "KoyiVoice-linux.${ext}",
+      "category": "Network",
+      "target": "AppImage"
     },
     "mac": {
-      "target": "dmg",
+      "artifactName": "KoyiVoice-mac-${arch}.dmg",
       "category": "public.app-category.social-networking",
-      "artifactName": "KoyiVoice-mac.${ext}"
+      "extendInfo": {
+        "NSCameraUsageDescription": "KoyiVoice 需要使用摄像头进行视频聊天",
+        "NSMicrophoneUsageDescription": "KoyiVoice 需要使用麦克风进行语音聊天"
+      },
+      "gatekeeperAssess": false,
+      "hardenedRuntime": false,
+      "identity": "-",
+      "minimumSystemVersion": "11.0",
+      "target": [
+        {
+          "arch": [
+            "x64",
+            "arm64"
+          ],
+          "target": "dmg"
+        }
+      ]
     },
-    "linux": {
-      "target": "AppImage",
-      "category": "Network",
-      "artifactName": "KoyiVoice-linux.${ext}"
-    },
-    "dmg": {
-      "artifactName": "KoyiVoice-mac.dmg"
-    },
-    "appImage": {
-      "artifactName": "KoyiVoice-linux.AppImage"
+    "productName": "KoyiVoice",
+    "win": {
+      "artifactName": "KoyiVoice.exe",
+      "target": "portable"
     }
   }
 }
